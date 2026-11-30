@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>灵眸智检 · 空地协同巡检指挥中心</title>
+  <link rel="stylesheet" href="/wall.css">
+  <script defer src="/mpegts.js"></script>
+  <script defer src="/camera.js"></script>
+  <script defer src="/wall.js"></script>
+</head>
+<body>
+  <div class="cmd-shell">
+    <!-- 顶部指挥栏 -->
+    <header class="cmd-header">
+      <div class="hdr-left">
+        <div class="status-pills">
+          <span class="pill ok"><i class="dot"></i>设备在线</span>
+          <span class="pill ok"><i class="dot"></i>视听双通道</span>
+          <span class="pill info" id="scopePill">现场记录</span>
+        </div>
+      </div>
+
+      <div class="hdr-center">
+        <h1>灵眸智检 · 蛋鸡智慧巡诊指挥中心</h1>
+        <div class="step-track" id="stepTrack" aria-label="全链路联调进度">
+          <button type="button" class="step-item active" data-step="1"><span class="step-num">01</span>设备巡场</button>
+          <span class="step-arrow"></span>
+          <button type="button" class="step-item" data-step="2"><span class="step-num">02</span>视听双检告警</button>
+          <span class="step-arrow"></span>
+          <button type="button" class="step-item" data-step="3"><span class="step-num">03</span>双人复核隔离</button>
+          <span class="step-arrow"></span>
+          <button type="button" class="step-item" data-step="4"><span class="step-num">04</span>15天智能体溯源</button>
+        </div>
+      </div>
+
+      <div class="hdr-right">
+        <select id="tasks" class="hdr-select" aria-label="当前任务"></select>
+        <span id="clock" class="hdr-clock">--:--:--</span>
+      </div>
+    </header>
+
+    <!-- 实时语音告警横幅（发现异常时自动展开） -->
+    <div id="alertBanner" class="alert-banner hidden" role="alert">
+      <div class="alert-pulse"></div>
+      <div class="alert-content">
+        <strong id="alertTitle">语音播报告警</strong>
+        <span id="alertDetail"></span>
+      </div>
+      <button type="button" id="replayVoice" class="hdr-btn small">重播语音</button>
+    </div>
+
+    <!-- 主体三栏指挥舱 -->
+    <main class="cmd-grid">
+      <!-- 左栏：听觉声纹 + 15天环境趋势 + 实时采集 -->
+      <aside class="col col-left">
+        <section class="panel panel-audio">
+          <div class="panel-head">
+            <h2><span class="accent-bar"></span>听觉声纹监测 <small id="audioBadge" class="badge ok">平稳监测中</small></h2>
+          </div>
+          <div class="audio-stage">
+            <canvas id="audioCanvas" width="420" height="92"></canvas>
+            <div class="audio-meta">
+              <span>通道：麦克风阵列降噪流</span>
+              <span id="audioStatusText">频谱平稳 · 无异常咳嗽</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-trend">
+          <div class="panel-head">
+            <h2><span class="accent-bar"></span>近15天环境波动趋势 <small id="trendBadge" class="badge info">温湿度 / 氨气 / CO₂</small></h2>
+          </div>
+          <div class="trend-legend">
+            <span><i class="lg-dot temp"></i>夜间温差(℃)</span>
+            <span><i class="lg-dot nh3"></i>氨气峰值(ppm)</span>
+            <span class="lg-warn"><i class="lg-band"></i>异常波动区间</span>
+          </div>
+          <div id="trendChart" class="trend-chart"></div>
+          <div id="trendSummary" class="trend-summary">近15天环境曲线已接入，支持智能体溯源交叉验证</div>
+        </section>
+
+        <section class="panel panel-readings">
+          <div class="panel-head">
+            <h2><span class="accent-bar"></span>实时采集监测 <small id="updated" role="status">同步中</small></h2>
+          </div>
+          <div id="readings" class="scroll-list"></div>
+        </section>
+      </aside>
+
+      <!-- 中栏：KPI卡片 + 立体笼位态势图 + 双路巡检影像 -->
+      <section class="col col-center">
+        <div id="stats" class="kpi-strip"></div>
+
+        <section class="panel panel-twin">
+          <div class="panel-head">
+            <h2>
+              <span class="accent-bar"></span>鸡舍立体笼位态势
+              <small id="patrolState" class="badge ok">巡检待命</small>
+            </h2>
+          </div>
+          <div class="twin-wrap">
+            <div class="rack-zone">
+              <div class="rack-header">
+                <span>1号通道 · 立体双层笼架</span>
+                <span class="rack-legend">
+                  <i><b class="dot-ok"></b>正常</i>
+                  <i><b class="dot-cough"></b>咳嗽告警</i>
+                  <i><b class="dot-infertile"></b>绝产告警</i>
+                  <i><b class="dot-iso"></b>已隔离</i>
+                </span>
+              </div>
+              <div class="cage-grid" id="cageGrid"></div>
+              <div class="rail-track">
+                <div class="rail-line"></div>
+                <div class="robot-node" id="robotNode">
+                  <span class="robot-beam"></span>
+                  <span class="robot-body">巡诊车</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="iso-zone">
+              <div class="iso-box iso-cough" id="isoCoughBox">
+                <div class="iso-title">隔离观察笼</div>
+                <div class="iso-sub">咳嗽/疑似病鸡 · 防传染</div>
+                <div class="iso-count"><strong id="isoCoughCount">0</strong><span>只</span></div>
+                <div class="iso-tags" id="isoCoughTags"><span class="empty-tag">暂无转入</span></div>
+              </div>
+              <div class="iso-box iso-infertile" id="isoInfertileBox">
+                <div class="iso-title">待淘汰分群笼</div>
+                <div class="iso-sub">绝产鸡 · 止损降料耗</div>
+                <div class="iso-count"><strong id="isoInfertileCount">0</strong><span>只</span></div>
+                <div class="iso-tags" id="isoInfertileTags"><span class="empty-tag">暂无转入</span></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel panel-video">
+          <div class="panel-head">
+            <h2>
+              <span class="accent-bar"></span>双路巡检影像
+              <small id="feedType" class="badge info">档案回放</small>
+            </h2>
+            <select id="feeds" class="mini-select" aria-label="切换影像"></select>
+          </div>
+          <div class="video-hud">
+            <div class="hud-corner tl"></div>
+            <div class="hud-corner tr"></div>
+            <div class="hud-corner bl"></div>
+            <div class="hud-corner br"></div>
+            <div id="viewer" class="viewer-box"></div>
+            <div id="visionOverlay" class="vision-overlay hidden">
+              <span class="ov-tag cough" id="ovCough">听觉命中 · 1-2号笼 疑似咳嗽声 94.6%</span>
+              <span class="ov-tag infertile" id="ovInfertile">视觉命中 · 2-2号笼 黄嘴/冠萎缩 96.2%</span>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <!-- 右栏：多智能体15天溯源驾驶舱 + 巡检作业动态 -->
+      <aside class="col col-right">
+        <section class="panel panel-agent">
+          <div class="panel-head">
+            <h2>
+              <span class="accent-bar"></span>多智能体 15 天溯源驾驶舱
+              <small id="agentBadge" class="badge info">待触发</small>
+            </h2>
+          </div>
+          <div class="agent-stack" id="agentStack">
+            <article class="agent-card" id="cardEnv">
+              <div class="ag-head">
+                <span class="ag-role env">环境数据智能体</span>
+                <span class="ag-state" id="envState">待命</span>
+              </div>
+              <p class="ag-body" id="envBody">等待现场复核确认后，自动拉取近15天温湿度、氨气与二氧化碳历史曲线进行波动复盘。</p>
+            </article>
+
+            <article class="agent-card" id="cardBio">
+              <div class="ag-head">
+                <span class="ag-role bio">病害分析智能体</span>
+                <span class="ag-state" id="bioState">待命</span>
+              </div>
+              <p class="ag-body" id="bioBody">等待挂载咳嗽音频、鸡冠/鸡喙视觉证据及专业知识库，研判环境应激关联与相邻笼位风险。</p>
+            </article>
+
+            <article class="agent-card master" id="cardMaster">
+              <div class="ag-head">
+                <span class="ag-role master">场长主智能体 · 交叉验证</span>
+                <span class="ag-state" id="masterState">待命</span>
+              </div>
+              <div class="ag-body" id="masterBody">两路子智能体完成后，在时空维度交叉验证并输出环境异常等级、整改派工单与安全复核红线。</div>
+              <div class="safety-bar hidden" id="safetyBar">
+                <span class="safety-chip">安全红线校验通过</span>
+                <span class="safety-note">高危用药/停风已锁 · 强制人工复核</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="panel panel-activity">
+          <div class="panel-head">
+            <h2><span class="accent-bar"></span>联调与作业动态 <small id="eventCountTag">实时台账</small></h2>
+          </div>
+          <div id="activity" class="scroll-list"></div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- 底部栏 + 低调联调演练控制条（支持快捷键 1/2/3/4/R） -->
+    <footer class="cmd-footer">
+      <div class="ft-left">
+        <a id="back" class="hdr-btn" href="/">← 返回工作台</a>
+        <a id="devices" class="hdr-btn" href="/?view=devices">设备控制台 ↗</a>
+        <button type="button" id="voiceToggle" class="hdr-btn active" title="开关现场中文语音播报">语音播报：开</button>
+        <button type="button" id="full" class="hdr-btn">全屏显示</button>
+      </div>
+      <div class="demo-bar" aria-label="全链路联调演练快捷控制">
+        <span class="demo-label">联调控制（快捷键 1–4 / R）</span>
+        <button type="button" class="demo-btn" data-demo="1">1.启动巡场</button>
+        <button type="button" class="demo-btn" data-demo="2">2.视听告警+播报</button>
+        <button type="button" class="demo-btn" data-demo="3">3.双人复核隔离</button>
+        <button type="button" class="demo-btn" data-demo="4">4.15天智能体溯源</button>
+        <button type="button" class="demo-btn reset" data-demo="0">重置</button>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>

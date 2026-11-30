@@ -1,0 +1,22 @@
+# 运行时与虚拟环境
+python/
+.venv/
+runtime/
+runtime_req_mac.txt
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# 大体积媒体、模型权重与运行数据（已打包至 GitHub Releases 资源）
+工作台/samples/
+工作台/models/
+工作台/data/
+*.onnx
+*.pt
+*.mp4
+*.avi
+*.zip
+
+# 本地备份与临时文档
+备份-*/
+*.docx

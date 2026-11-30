@@ -1,0 +1,101 @@
+/* 工作台首页：任务态势头图 + 服务状态胶囊。
+   旧版的 tomato-dashboard / zone / growth 等类名已无对应 DOM，已移除（备份见 备份-前端美化前-20261129）。 */
+
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  background: var(--main-50);
+  color: var(--main-700);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 头图：一整块主色，白字。左边一句话说清现在该做什么，右边是进入核查的入口。
+   读数不在这里：首页用通用的 .metrics 读数卡独立成行（app.js drawMetrics）。 */
+.hero-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 28px 32px;
+  border-radius: 20px;
+  background: var(--main-700);
+  color: #fff;
+}
+
+.hero-copy {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+.eyebrow {
+  margin: 0;
+  color: #c9f0da;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.hero-copy h2 {
+  margin: 4px 0 6px;
+  color: #fff;
+  font-size: var(--fs-display);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.hero-desc {
+  margin: 0;
+  color: #e6f7ee;
+  font-size: var(--fs-base);
+  line-height: 1.7;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--r-pill);
+  background: #fff;
+  color: var(--main-700);
+  font-size: var(--fs-lg);
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .12s, box-shadow .16s;
+}
+
+.hero-cta svg {
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.2;
+}
+
+.hero-cta:hover {
+  box-shadow: 0 8px 20px -8px rgba(6, 45, 29, .55);
+}
+
+.hero-cta:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.hero-cta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 760px) {
+  .hero-panel {
+    padding: 22px 20px;
+    border-radius: var(--r-xl);
+  }
+}

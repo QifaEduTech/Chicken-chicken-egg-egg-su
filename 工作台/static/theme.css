@@ -1,0 +1,245 @@
+/* 灵眸智检 · 色彩与尺度（2026-12-01 起为「清朗现代」风格）
+   亮绿主色、白色卡片、大圆角、柔和投影；蛋黄只用于待核查，红色只用于告警。
+   变量名沿用旧版（--main-* / --gray-* / --color-*），app.js 内联样式与历史 CSS 仍能取到值。 */
+:root {
+  /* 松绿：主操作、当前导航、已处理 */
+  --main-1000: #062d1d;
+  --main-900: #0a4a2f;
+  --main-800: #075c38;
+  --main-700: #0b7a4b;
+  --main-600: #12915a;
+  --main-500: #1fa56b;
+  --main-400: #5cc494;
+  --main-300: #8fd9b4;
+  --main-200: #bfe9d2;
+  --main-100: #d8f2e3;
+  --main-50: #e3f5ea;
+  --main-40: #e9f7ee;
+  --main-30: #eef9f2;
+  --main-20: #f3fbf6;
+  --main-10: #f7fcf9;
+  --main-5: #fafdfb;
+  --main-1: #fdfefd;
+  --main-0: #ffffff;
+  --main-color: var(--main-700);
+  --main-bright: #0e9f5b;
+
+  /* 蛋黄：取景框、视觉线索、待复核 */
+  --yolk: #e6a11a;
+  --yolk-deep: #7a4f00;
+  --yolk-wash: #fff1cc;
+  /* 鸡冠红：高风险、报警、错误 */
+  --comb: #c0352b;
+  --comb-wash: #fde8e6;
+  /* 笼牌蓝：需补证、信息 */
+  --tag-blue: #27477d;
+  --tag-blue-wash: #e6eefb;
+
+  /* 冷灰：带一点绿，和铁笼、水泥地同色系 */
+  --gray-10000: #000000;
+  --gray-2000: #0a1610;
+  --gray-1000: #0f1f17;
+  --gray-900: #17281f;
+  --gray-800: #24352c;
+  --gray-700: #33443b;
+  --gray-600: #5b6b63;
+  --gray-500: #7d8c85;
+  --gray-400: #a9b5af;
+  --gray-300: #c5cec9;
+  --gray-200: #d5ded9;
+  --gray-150: #dfe6e2;
+  --gray-100: #e6ece8;
+  --gray-50: #eef2ef;
+  --gray-25: #f4f7f5;
+  --gray-10: #f8faf9;
+  --gray-0: #ffffff;
+
+  --paper: #f4f7f5;
+  --sidebar: #ffffff;
+  --line: #e1e8e4;
+  --line-soft: #edf1ee;
+  --ink: #0f1f17;
+
+  --color-primary-50: var(--main-50);
+  --color-primary-100: var(--main-200);
+  --color-primary-500: var(--main-500);
+  --color-primary-700: var(--main-700);
+  --color-primary-900: var(--main-900);
+  --color-secondary-10: var(--gray-10);
+  --color-secondary-50: var(--gray-50);
+  --color-secondary-100: var(--gray-100);
+  --color-secondary-500: var(--gray-700);
+  --color-secondary-700: var(--gray-800);
+  --color-secondary-900: var(--gray-900);
+
+  --color-success-10: #f3fbf6;
+  --color-success-50: #e3f5ea;
+  --color-success-100: #bfe9d2;
+  --color-success-500: #1fa56b;
+  --color-success-700: #0b7a4b;
+  --color-success-900: #075c38;
+
+  --color-error-10: #fdf6f5;
+  --color-error-50: var(--comb-wash);
+  --color-error-100: #f2c6c1;
+  --color-error-500: #d9483e;
+  --color-error-700: var(--comb);
+  --color-error-900: #7d1f19;
+
+  --color-warning-10: #fefaf0;
+  --color-warning-50: var(--yolk-wash);
+  --color-warning-100: #f6d98f;
+  --color-warning-500: var(--yolk);
+  --color-warning-700: #b67d0c;
+  --color-warning-900: var(--yolk-deep);
+
+  --color-info-10: #f5f8fc;
+  --color-info-50: var(--tag-blue-wash);
+  --color-info-100: #c6d3e8;
+  --color-info-500: #4f6fa3;
+  --color-info-700: var(--tag-blue);
+  --color-info-900: #223a60;
+
+  --color-accent-10: #f3fbf6;
+  --color-accent-50: var(--main-50);
+  --color-accent-100: var(--main-200);
+  --color-accent-500: var(--main-500);
+  --color-accent-700: var(--main-700);
+  --color-accent-900: var(--main-900);
+
+  --chart-palette-1: var(--main-500);
+  --chart-palette-2: #e6a11a;
+  --chart-palette-3: #4f6fa3;
+  --chart-palette-4: #b8322a;
+  --chart-palette-5: #7a6a9c;
+  --chart-palette-6: #5c9bb0;
+  --chart-palette-7: #c9792b;
+  --chart-palette-8: #8aa04a;
+  --chart-palette-9: #b86b8f;
+  --chart-palette-10: #8a9590;
+
+  --bg-sider: var(--sidebar);
+
+  --light-98: rgba(255, 255, 255, 0.98);
+  --light-95: rgba(255, 255, 255, 0.95);
+  --light-90: rgba(255, 255, 255, 0.9);
+  --light-85: rgba(255, 255, 255, 0.85);
+  --light-80: rgba(255, 255, 255, 0.8);
+  --light-75: rgba(255, 255, 255, 0.75);
+  --light-70: rgba(255, 255, 255, 0.7);
+  --light-50: rgba(255, 255, 255, 0.5);
+  --light-25: rgba(255, 255, 255, 0.25);
+  --light-10: rgba(255, 255, 255, 0.1);
+  --light-5: rgba(255, 255, 255, 0.05);
+  --light-0: rgba(255, 255, 255, 0);
+
+  --dark-98: rgba(14, 20, 18, 0.98);
+  --dark-95: rgba(14, 20, 18, 0.95);
+  --dark-90: rgba(14, 20, 18, 0.9);
+  --dark-85: rgba(14, 20, 18, 0.85);
+  --dark-80: rgba(14, 20, 18, 0.8);
+  --dark-75: rgba(14, 20, 18, 0.75);
+  --dark-70: rgba(14, 20, 18, 0.7);
+  --dark-50: rgba(14, 20, 18, 0.5);
+  --dark-25: rgba(14, 20, 18, 0.25);
+  --dark-10: rgba(14, 20, 18, 0.1);
+  --dark-5: rgba(14, 20, 18, 0.05);
+  --dark-0: rgba(14, 20, 18, 0);
+
+  --shadow-0: rgba(15, 46, 36, 0.02);
+  --shadow-1: rgba(15, 46, 36, 0.05);
+  --shadow-2: rgba(15, 46, 36, 0.08);
+  --shadow-3: rgba(15, 46, 36, 0.12);
+  --shadow-4: rgba(15, 46, 36, 0.18);
+  --shadow-5: rgba(15, 46, 36, 0.24);
+
+  /* 字体：正文用系统黑体；读数、编号用 Windows 自带的 Bahnschrift（DIN 系工业字体，像仪表铭牌） */
+  --font-ui: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+  --font-num: "Bahnschrift", "DIN Alternate", "DIN 2014", "Barlow", "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  --font-code: Consolas, "Cousine", "SFMono-Regular", monospace;
+
+  /* 圆角四档：标签 / 控件 / 内嵌块 / 卡片与弹窗；胶囊单独一档 */
+  --r-sm: 8px;
+  --r: 12px;
+  --r-lg: 14px;
+  --r-xl: 18px;
+  --r-pill: 999px;
+
+  /* 字号六档：全站只用这六个值，别再写裸 px。
+     xs 角标与刻度 · sm 次要说明、表头、标签 · base 正文与控件 · lg 面板标题 · xl 页标题 · display 读数 */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-base: 14px;
+  --fs-lg: 17px;
+  --fs-xl: 26px;
+  --fs-display: 36px;
+
+  /* 间距：4px 基准 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --gap: var(--sp-5);        /* 卡片与卡片之间 */
+  --pad: 22px;               /* 卡片内边距 */
+  --ctl-h: 40px;             /* 按钮、输入框高度 */
+  --ctl-h-sm: 32px;
+
+  /* 层级：卡片贴在纸面上 → 悬停浮起 → 浮层 → 弹窗 */
+  --elev-1: 0 1px 2px rgba(16, 40, 28, 0.05), 0 10px 26px -14px rgba(16, 40, 28, 0.18);
+  --elev-2: 0 2px 4px rgba(16, 40, 28, 0.06), 0 18px 36px -16px rgba(16, 40, 28, 0.26);
+  --elev-3: 0 10px 30px -8px var(--shadow-5);
+  --elev-4: 0 24px 60px -12px var(--shadow-5), 0 2px 6px var(--shadow-2);
+
+  /* 键盘焦点环：浅色面用松绿，深色画面用蛋黄 */
+  --focus: var(--main-600);
+  --focus-on-dark: var(--yolk);
+
+  --min-width: 400px;
+  --page-padding: 24px;
+  --content-max: 1440px;     /* 主区内容最大宽度，超宽屏两侧留白 */
+
+  --color-bg-container: var(--main-0);
+  --color-bg-elevated: var(--gray-10);
+  --color-text: var(--gray-1000);
+  --color-text-secondary: var(--dark-70);
+  --color-text-tertiary: var(--dark-50);
+  --color-trans-light: var(--light-85);
+  --color-trans-dark: var(--dark-85);
+
+  --scrollbar-width: 8px;
+}
+
+::-webkit-scrollbar {
+  width: var(--scrollbar-width);
+  height: var(--scrollbar-width);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #c2cbc7;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  border-radius: 8px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #9fabA6;
+  background-clip: padding-box;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c2cbc7 transparent;
+}
+
+@media (min-width: 1440px) {
+  :root { --page-padding: 32px; --pad: var(--sp-6); }
+}
+@media (max-width: 1199px) {
+  :root { --page-padding: 18px; }
+}
+@media (max-width: 767px) {
+  :root { --page-padding: 12px; --gap: var(--sp-3); --pad: 15px; --fs-xl: 18px; --fs-display: 26px; }
+}
