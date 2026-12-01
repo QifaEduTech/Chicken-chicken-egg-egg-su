@@ -155,3 +155,15 @@ qos:    1        retain: false（retain 报文会被拒并记 rejected）
 - LAB 是 OpenCV 的 8 位刻度（L 0–255，a/b 以 128 为中性）。
 
 - **置信度门槛**（2026-12-01 补）：`thresholds.min_conf` 默认 0.5，范围 0.25–0.95。低于它的冠 / 喙检测不参与判定，返回里的 `ignored` 是被挡掉的个数；全被挡掉时 `verdict` 为「未检出鸡冠/喙」、`cull` 为 null。`GET /api/vision` 的 `cull.defaults / limits` 里也有这一项。
+
+## 6. 接口文档页（2026-12-01 加）
+
+| 地址 | 说明 |
+|---|---|
+| `GET /apidocs` | 类 Swagger 的接口文档页（`static/apidocs.html` + `apidocs.css` + `apidocs.js`），工作台侧栏「展示 → 接口文档」进入。 |
+| `GET /api/openapi.json` | OpenAPI 3.0.3 描述，由 `工作台/apidoc.py` 的 `spec(port)` 生成；可导入 Postman / Apifox。除标准字段外带 `x-guards`（§0 的通用规则）和 `x-mqtt`（§3 的报文契约）。 |
+
+- **清单在 `工作台/apidoc.py`**，是文档页和 `openapi.json` 的唯一数据来源，不参与路由。本文件（API.md）仍是给改代码的人看的细节版，两边说法冲突时以源码为准。
+- 每个接口上的扩展标记：`x-writes`（会写库）、`x-danger`（驱动实体设备）、`x-stream`（视频流）、`x-binary`（二进制上传）、`x-config`（整体覆盖配置）、`x-download`（返回附件）、`x-image`（请求体带图）、`x-page`（页面）。
+- 文档页的「试一试」**不提供**这四类的在线调用：`x-danger`（`/api/lift`、`/api/drive`、`/api/robot`）、`x-stream`、`x-binary`、`x-config`（`/api/device-settings`、`POST /api/fleet-devices`、`POST /api/scripts`）。其余写接口可以调，页面上有「会写入数据」的提示。
+- 静态白名单（§4）多了三项：`/apidocs`、`/apidocs.css`、`/apidocs.js`。

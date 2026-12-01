@@ -30,6 +30,7 @@ import devices
 import fleet
 import planner
 import vision
+import apidoc
 import cull
 import wall_board
 
@@ -42,7 +43,7 @@ TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".web
 MODEL_LOCK = threading.Lock()
 ORT_SESSIONS = {}
 # 前后端版本号：static/app.js 的 BUILD 必须相同；不同说明浏览器拿到了新页面、后台却还是旧进程（需重启）
-BUILD = "2026-12-01.2"
+BUILD = "2026-12-01.3"
 CAMERA_SLOTS = threading.BoundedSemaphore(4)
 CAMERA_LABELS = {"left": "左相机", "right": "右相机"}
 MQTT = None
@@ -972,6 +973,9 @@ class Handler(BaseHTTPRequestHandler):
                                             "cull": cull.describe(ROOT),
                                             "model_limit": vision.ONNX_MAX, "image_limit": vision.IMAGE_MAX,
                                             "build": BUILD})
+                if path == "/api/openapi.json":
+                    # 接口文档页（/apidocs）的数据；清单在 apidoc.py，新增接口记得同步
+                    return self.reply(200, apidoc.spec(self.server.server_port))
                 if path == "/api/state":
                     return self.reply(200, snapshot(c, q.get("task","TRAIN")))
                 if path == "/api/event":
@@ -1060,8 +1064,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.serve_file(ROOT / "static" / path[1:], "font/woff2")
         if path == "/alert_voice.mp3":
             return self.serve_file(ROOT / "static" / "alert_voice.mp3", "audio/mpeg")
-        if path in ("/","/screen","/wall.css","/wall.js","/controls.js","/assistant.js","/app.css","/app.js","/theme.css","/dashboard.css","/lucide.min.js","/camera.js","/mpegts.js"):
-            f = ROOT / "static" / ({"/":"index.html","/screen":"wall.html"}.get(path,path[1:]))
+        if path in ("/","/screen","/apidocs","/apidocs.css","/apidocs.js","/wall.css","/wall.js","/controls.js","/assistant.js","/app.css","/app.js","/theme.css","/dashboard.css","/lucide.min.js","/camera.js","/mpegts.js"):
+            f = ROOT / "static" / ({"/":"index.html","/screen":"wall.html","/apidocs":"apidocs.html"}.get(path,path[1:]))
             return self.serve_file(f, (mimetypes.guess_type(f.name)[0] or "text/plain")+"; charset=utf-8")
         raise LookupError("页面不存在")
 

@@ -592,3 +592,66 @@ class Workstation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ApiDocs(unittest.TestCase):
+    """接口文档（/apidocs + /api/openapi.json）必须和 server.py 的真实路由对得上。"""
+    setUp, request = Workstation.setUp, Workstation.request      # 只借启动与请求，不重跑 Workstation 的用例
+
+    def routes_in_source(self):
+        import re
+        src = (app.ROOT / "server.py").read_text(encoding="utf-8")
+        found = set(re.findall(r'"/api/([a-z0-9.\-]+)"', src))
+        found |= set(re.findall(r'route == "([a-z\-]+)"', src))
+        for group in re.findall(r'route (?:not )?in \(([^)]*)\)', src):
+            found |= set(re.findall(r'"([a-z\-]+)"', group))
+        return found
+
+    def test_catalog_matches_server_routes(self):
+        import apidoc
+        real, documented = self.routes_in_source(), apidoc.names()
+        self.assertEqual(real - documented, set(), "server.py 里有接口没写进 apidoc.py")
+        self.assertEqual(documented - real, set(), "apidoc.py 里写了 server.py 没有的接口")
+
+    def test_openapi_document(self):
+        spec = self.request("/api/openapi.json")
+        self.assertEqual(spec["openapi"], "3.0.3")
+        self.assertEqual(spec["servers"][0]["url"], self.base)
+        tags = {t["name"] for t in spec["tags"]}
+        seen = set()
+        for path, item in spec["paths"].items():
+            for method, op in item.items():
+                self.assertIn(method, ("get", "post"))
+                self.assertTrue(op["summary"], path)
+                self.assertIn(op["tags"][0], tags)
+                self.assertIn("200", op["responses"])
+                self.assertNotIn(op["operationId"], seen)
+                seen.add(op["operationId"])
+                if method == "post":
+                    self.assertIn("X-Workstation", [p["name"] for p in op["parameters"]], path)
+                    body = op["requestBody"]["content"]
+                    if "application/json" in body:      # 预填的请求体至少要带齐必填字段
+                        need = body["application/json"]["schema"].get("required", [])
+                        if not (op.get("x-danger") or op.get("x-config") or op.get("x-image")):
+                            self.assertEqual([k for k in need if k not in body["application/json"]["example"]], [], path)
+        # 会让实体设备动起来的三个接口必须带标记，文档页靠它禁用在线调用
+        for name in ("lift", "drive", "robot"):
+            self.assertTrue(spec["paths"]["/api/" + name]["post"].get("x-danger"), name)
+        self.assertEqual(spec["x-mqtt"]["subscribe"], "lingmu/telemetry/+")
+
+    def test_page_assets_are_served(self):
+        for path, needle in (("/apidocs", b"/apidocs.js"), ("/apidocs.css", b".op-head"), ("/apidocs.js", b"/api/openapi.json")):
+            self.assertIn(needle, self.request(path), path)
+
+    def test_documented_get_endpoints_answer(self):
+        # 清单里不带必填参数的 JSON 型 GET 接口都应该能直接调通，免得文档页「试一试」一点就 404
+        spec = self.request("/api/openapi.json")
+        for path, item in spec["paths"].items():
+            op = item.get("get")
+            if not op or any(op.get(k) for k in ("x-stream", "x-page", "x-download")) or "{" in path:
+                continue
+            query = "&".join(f'{p["name"]}={p["example"]}' for p in op.get("parameters", [])
+                             if p["in"] == "query" and p["required"] and "example" in p)
+            if path in ("/api/event", "/api/plan"):     # 需要真实存在的线索号，由别的用例覆盖
+                continue
+            self.request(path + ("?" + query if query else ""))

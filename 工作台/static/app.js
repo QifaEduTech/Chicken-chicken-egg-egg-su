@@ -1,6 +1,6 @@
 "use strict";
 const $ = s => document.querySelector(s);
-const BUILD = "2026-12-01.2";  // 与 server.py 的 BUILD 一致；不一致 = 后台是旧进程，需要重启工作台
+const BUILD = "2026-12-01.3";  // 与 server.py 的 BUILD 一致；不一致 = 后台是旧进程，需要重启工作台
 const E = s => String(s ?? "").replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const I = n => `<i data-lucide="${n}" aria-hidden="true"></i>`;
 const icons = () => window.lucide?.createIcons();
@@ -19,9 +19,10 @@ pages.crew=["智能体会诊","bot-message-square","MULTI-AGENT REVIEW"];
 pages.demo=["数据演示","clapperboard","DEMO DATA"];
 pages.agent=["巡检智能体","bot","INSPECTION ASSISTANT"];
 pages.wall=["指挥大屏","monitor","COMMAND DISPLAY"];
+pages.api=["接口文档","braces","API REFERENCE"];  // 独立页面 /apidocs，和大屏一样点了就跳走
 let task = P.get("task") || localStorage.getItem("lingmu.task") || "TRAIN", page="home", S, cfg={}, active="", detail=null, detailTab="evidence", museum="", filters={q:"",loc:"",status:""}, probe=null, activeAsset="", mediaFilter="", uploadNext=false, toastTimer, serial=0, stream=null;
-if(Object.hasOwn(pages,P.get("view"))&&P.get("view")!=="wall")page=P.get("view");
-if(!P.has("view")&&!project){const h=decodeURIComponent(location.hash.slice(1));if(Object.hasOwn(pages,h)&&h!=="wall")page=h}  // 刷新后回到原页面
+if(Object.hasOwn(pages,P.get("view"))&&!["wall","api"].includes(P.get("view")))page=P.get("view");
+if(!P.has("view")&&!project){const h=decodeURIComponent(location.hash.slice(1));if(Object.hasOwn(pages,h)&&!["wall","api"].includes(h))page=h}  // 刷新后回到原页面
 let crewFrom=null, crewTalk=null, crewPick="", crewBusy=false, crewLoading=false, crewFor="", crewShown=0, crewTyped=0, crewGo=false, crewTimer=null, demoEdit=localStorage.getItem("lingmu.demo")==="1", demoRows=null, demoLoading=false;
 const dd = stamp => stamp ? new Date(stamp).toLocaleString("zh-CN",{hour12:false}) : "未提供";
 const timeOf = stamp => stamp ? new Date(stamp).toLocaleTimeString("zh-CN",{hour12:false}) : "—";
@@ -51,8 +52,8 @@ function drawMetrics(){const counts=[S.events.length,S.events.filter(e=>states.s
  return `<div class="metrics">${[["巡检事件","scan-line",""],["待办核查","clipboard-clock","gold"],["已结案","circle-check","blue"],["证据素材","layers","purple"]].map(([name,ic,cl],i)=>`<div class="metric"><label>${name}</label><span class="square ${cl}">${I(ic)}</span><strong>${counts[i]}</strong></div>`).join("")}</div>`}
 function taskbar(){return `<div class="taskbar">${I("folder-open")}<select aria-label="当前巡检任务" id="taskSelect">${S.tasks.map(t=>opt(t.id,t.title,task)).join("")}</select>${domain()}${iconBtn("newTask","plus","新建巡检任务")}</div>`}
 function drawHeading(){const p=pages[page];$("#crumb").textContent=project?"巡检投屏":p[0];$("#heading").innerHTML=project?iconBtn("fullscreen","maximize","全屏显示"):iconBtn("project","monitor-play","单事件投屏")+(["devices","agent","demo","live","fleet","vision"].includes(page)?"":page==="crew"?btn("runCrew","send","开始会诊",true):page==="report"?btn("print","printer","打印报告",true):page==="anomaly"?btn("simulateAnomaly","zap","模拟告警",true):page==="assets"?btn("import","upload","导入素材",true):btn("newEvent","plus","新建事件",true));
- const short={home:"工作台",events:"事件",assets:"证据",devices:"设备",report:"报告",agent:"智能体",anomaly:"异常",crew:"会诊",demo:"演示",live:"画面",fleet:"汇总",vision:"视觉",wall:"大屏"};
- const groups=[["巡检",["home","events","assets"]],["设备",["devices","live","fleet","vision"]],["研判",["report","anomaly","crew","agent"]],["展示",["wall","demo"]]],grouped=groups.flatMap(g=>g[1]);groups.at(-1)[1].push(...Object.keys(pages).filter(k=>!grouped.includes(k)));
+ const short={home:"工作台",events:"事件",assets:"证据",devices:"设备",report:"报告",agent:"智能体",anomaly:"异常",crew:"会诊",demo:"演示",live:"画面",fleet:"汇总",vision:"视觉",wall:"大屏",api:"接口"};
+ const groups=[["巡检",["home","events","assets"]],["设备",["devices","live","fleet","vision"]],["研判",["report","anomaly","crew","agent"]],["展示",["wall","demo","api"]]],grouped=groups.flatMap(g=>g[1]);groups.at(-1)[1].push(...Object.keys(pages).filter(k=>!grouped.includes(k)));
  const navBtn=key=>{const [title,ic]=pages[key];return `<button title="${title}" aria-label="${title}" class="navbtn ${page===key?"active":""}" data-page="${key}" ${page===key?'aria-current="page"':""}>${I(ic)}<span>${title}</span><span class="compact-nav">${short[key]}</span></button>`};
  $("#nav").innerHTML=groups.map(([g,keys])=>`<div class="navgroup" aria-hidden="true">${g}</div>`+keys.filter(k=>pages[k]).map(navBtn).join("")).join("");
  $("#tasknav").hidden=true;foldState()}
@@ -264,7 +265,7 @@ async function visionCapture(){const v=$("#visionVideo");if(!v||!v.videoWidth)th
 async function visionPick(file){if(!file)return;if(file.size>12*1024*1024)throw Error("图片超过 12 MB");stopVision();visionShot=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(Error("读取文件失败"));r.readAsDataURL(file)});visionName=file.name;visionSource="upload";visionResult=null;cullResult=null;const c=$("#visionCanvas");if(c)c.hidden=true;render();if(visionMode==="cull")return visionDetect();toast("已选择 "+file.name)}
 async function visionDetect(){if(!visionShot)throw Error("请先截帧或选择图片");visionBusy=true;render();try{if(visionMode==="cull"){cullResult=await api("/api/cull-detect",cullBody(visionShot));toast(`${cullResult.verdict} · ${cullResult.elapsed_ms} ms`);return}visionResult=await api("/api/vision-detect",{image:visionShot,name:visionName,source:visionSource});toast(visionResult.boxes.length?`检出 ${visionResult.boxes.length} 个候选目标 · ${visionResult.elapsed_ms} ms`:"未检出目标")}finally{visionBusy=false;render()}}
 async function visionUploadModel(file){if(!file)return;if(file.size>256*1024*1024)throw Error("模型文件超过 256 MB");visionBusy=true;render();try{const r=await fetch("/api/vision-model?name="+encodeURIComponent(file.name)+"&mock="+(visionMock()?"1":"0"),{method:"POST",credentials:"same-origin",headers:{"X-Workstation":"local","Content-Type":"application/octet-stream"},body:file});const d=await r.json().catch(()=>({error:"上传失败，请检查服务端日志"}));if(!r.ok)throw Error(d.error||"上传失败");visionInfo=await api("/api/vision");toast(d.mock?`演示模式：已接收 ${d.name}（实际仍用原模型）`:`模型已切换：${d.name}`)}finally{visionBusy=false;render()}}
-function nav(p){if(!pages[p])return;if(p==="wall"){location.href="/screen?task="+encodeURIComponent(task);return}if(page==="live"&&p!=="live")stopLive();if(page==="vision"&&p!=="vision")stopVision();page=p;if(!project)history.replaceState(null,"",location.pathname+location.search+(p==="home"?"":"#"+p));render();window.scrollTo({top:0})}
+function nav(p){if(!pages[p])return;if(p==="wall"){location.href="/screen?task="+encodeURIComponent(task);return}if(p==="api"){location.href="/apidocs?task="+encodeURIComponent(task);return}if(page==="live"&&p!=="live")stopLive();if(page==="vision"&&p!=="vision")stopVision();page=p;if(!project)history.replaceState(null,"",location.pathname+location.search+(p==="home"?"":"#"+p));render();window.scrollTo({top:0})}
 function actorInput(){return `<label>操作人<input name="actor" required maxlength="80" autocomplete="name" value="${E(localStorage.getItem("lingmu.actor")||"")}"></label>`}
 function form(type,body,submit){return `<form class="form" data-form="${type}">${body}<div class="error" role="alert"></div><div class="foot">${btn("close","x","取消")}<button type="submit" class="btn primary">${I("check")}${submit}</button></div></form>`}
 function newTask(){dialog("新建巡检任务",form("task",`<label>任务名称<input name="title" required maxlength="80" placeholder="例如：二号舍早班巡检"></label><label>数据用途<select name="scope"><option value="field">现场巡检</option><option value="sample">历史回放</option></select></label>`,"创建任务"))}

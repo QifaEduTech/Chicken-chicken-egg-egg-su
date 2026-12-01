@@ -197,6 +197,7 @@ add_log(c, eid, ROLES[2], actor, "人工线索建档", note, {"asset": aid})
 3. 并发敏感（会被连点）的写路径 → 加进 `server.py:711` 的 `BEGIN IMMEDIATE` 白名单。
 4. 前端：`action()`（`app.js:104`）加分支 + `btn("myact",...)` 产出按钮。
 5. 自测：`curl -H "X-Workstation: local" -H "Content-Type: application/json" -d '{...}'` + 检查 `/api/state` 的 `activity` 多了一条。
+6. 在 `工作台/apidoc.py` 补一条 `E(...)`（见 R15），否则接口文档的一致性测试会挂。
 
 ### R2 加字段 / 加表（当前最高频的坑）
 
@@ -266,6 +267,14 @@ topic `lingmu/telemetry/<device>`、QoS1、`retain=false`，报文契约见 [`do
 7. 自测：`python -B -m unittest test_vision`（`Cull` 七项，用 `工作台/models/样片/`）；页面上进「视觉检测 → 绝产判定」，选一张样片，四种状态应分别给出 正常 / 绝产（冠肉白）/ 绝产（喙深）/ 绝产（两项）。
 
 ---
+
+### R15 接口文档（`/apidocs`）跟着接口走
+
+1. 接口清单在 `工作台/apidoc.py`，一条 `E(...)` 对应一个接口；`/apidocs` 页面和 `GET /api/openapi.json` 都从它生成，页面本身（`static/apidocs.js`）不写死任何接口。
+2. **新增、删除、改名接口时必须同步改 `apidoc.py`**。`test_workstation.ApiDocs.test_catalog_matches_server_routes` 会从 `server.py` 源码里抠出所有接口名和清单比对，漏写、多写都会挂。
+3. 标记决定文档页能不能在线调用：`danger`（实体设备）、`stream`、`binary`、`config`（整体覆盖配置）四类不给调。**新增任何会让设备动起来的接口，必须带 `danger=True`**；会整份覆盖现场配置的带 `config=True`。
+4. 「试一试」会真的写库（新建线索、追加审计等），页面有提示；不要为了“演示方便”去掉提示或放开上面四类。
+5. 自测：`python -B -m unittest test_workstation.ApiDocs`（4 项），再打开 `/apidocs` 点开新接口看一眼字段表。
 
 ### R12 快捷键 2 = 环境高温报警（演示用）
 

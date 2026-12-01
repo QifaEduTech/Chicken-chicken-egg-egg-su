@@ -197,3 +197,13 @@ revision = detail.history.at(-1).id   # 提交时回传
 - 按钮只剩：开启摄像头（实时检测）/ 停止检测、选择视频（`#visionVideoFile`）、选择图片（`#visionImage`，选完直接判定）。`visionGrab`、`cullLive` 两个 action 还在 `action()` 里但页面不再产出。
 - 循环连续 3 次请求失败才报错停下；`stopVision()` 负责停循环、关摄像头、释放本地视频的 object URL，离开本页时由 `nav()` 调用。
 - 实测本机约 13 帧/秒（960px 宽的帧，单次推理约 30 ms）。
+
+
+### 接口文档页 `/apidocs`（2026-12-01，用户要求）
+
+- **独立页面**，不在 `app.js` 的单页里：`apidocs.html` 只加载 `theme.css`、`apidocs.css`、`lucide.min.js`、`apidocs.js`，不加载 `app.css`，也不参与 4 秒轮询。
+- 入口：`app.js` 里 `pages.api`（侧栏「展示」组）。和 `wall` 一样在 `nav()` 里直接 `location.href="/apidocs?task=…"` 跳走，`?view=` / `#hash` 恢复页面时也把它排除在外。
+- `apidocs.js` 不写死任何接口：启动时读 `/api/openapi.json`，再读 `/api/state`、`/api/event`、`/api/config` 取当前任务下真实存在的线索号、素材号、`revision`、设备配置，给「试一试」当默认值（`seed()`）。左下角的任务下拉切换后示例值跟着换。
+- 接口行默认折叠，点开才渲染正文（`opBody()`）；点「试一试」才渲染表单（`tryForm()`）。搜索和 GET/POST 筛选只切 `hidden`，不重画，所以已填的参数不会丢。地址栏 `#op-post-api-review` 这类锚点会自动展开对应接口。
+- 配色沿用「清朗现代」：GET 徽标用笼牌蓝 `--tag-blue`，POST 用松绿 `--main-700`，红色只给「实体设备」标记。
+- 哪些接口不给在线调用，由清单里的标记决定（见 `docs/API.md` §6），页面只认 `x-danger / x-stream / x-binary / x-config / x-page`。
